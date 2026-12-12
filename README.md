@@ -3,19 +3,46 @@
 [![rank](https://make.fun/badge/boost-x-daily-20261211-2000/jink8904/makefun-boost-x-20261211/rank.svg)](https://make.fun/bounty/boost-x-daily-20261211-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261211-2000)
 [![reward](https://make.fun/badge/boost-x-daily-20261211-2000/jink8904/makefun-boost-x-20261211/reward.svg)](https://make.fun/bounty/boost-x-daily-20261211-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261211-2000)
 
-Entry for the [make.fun](https://make.fun) bounty [Boost make.fun's newest posts on X](https://make.fun/bounty/boost-x-daily-20261211-2000), posted by [@yanethbal](https://x.com/yanethbal) one hour apart through 12 December 2026.
+Four hourly quote posts for the make.fun Boost X bounty of 12 December 2026,
+published from the X account @yanethbal and gathered here as they appear.
+The first post went up in the morning, the second followed an hour later,
+and the remaining two slots fill on the same hourly rhythm during the day.
+Every post answers a different recent @makefunai announcement with a quote,
+likes the announcement it answers, and carries a play code of its own.
+Nothing here is a repost: each entry is a fresh quote with its own wording,
+written for the particular announcement sitting above it in the quote card.
 
-Each post quotes a different recent @makefunai post, carries its own play code, and the same account liked every original it answered. The addresses live in `POSTS.json`, and the list grows by one post each hour until it holds four.
+## What is in this repository
 
-## Run
+- `POSTS.json` holds the growing list of post addresses, one per hour.
+- `main.ts` is a small validator with no dependencies and no network calls.
+- `LICENSE` carries the MIT licence for everything in this entry.
+- This README explains the entry and repeats the post list for readers.
 
-Node.js 22.18 or later, no dependencies, no network:
+## Running the validator
+
+You need Node.js 22.18 or newer; nothing needs installing beforehand.
 
 ```sh
 node main.ts
 ```
 
-The program reads `POSTS.json`, checks that every address is an X post from the one account, rejects duplicates, and prints the list with each status id. It uses only the Node.js standard library and exits with code 0 when the list is valid.
+The validator opens `POSTS.json` beside itself and parses the JSON text.
+It insists on a list holding at least one and at most four addresses.
+Every address must look like an X status link with a handle and a number.
+Repeated addresses are rejected, and mixing two handles is rejected too.
+When everything checks out it prints each post with its handle and id,
+then reports how many of the four hourly slots are still waiting to fill.
+A clean run finishes with exit code 0, so scripts can gate on it safely.
+
+## Why the list grows slowly
+
+Posting once an hour keeps each quote attached to the day's announcements
+instead of dumping four near-identical posts into the timeline at once.
+Resubmitting after every post means the entry on make.fun always matches
+the posts that actually exist on X at that moment, never a promised one.
+By the fourth hour the list, the validator output, and this README agree.
+Until then, a shorter list is the honest state of an entry still unfolding.
 
 ## Posts
 
