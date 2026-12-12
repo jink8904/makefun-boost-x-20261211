@@ -1,44 +1,56 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import * as fs from "node:fs";
+import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const data = JSON.parse(readFileSync(join(here, "POSTS.json"), "utf8"));
+const folder = path.dirname(fileURLToPath(import.meta.url));
+const rawText = fs.readFileSync(path.join(folder, "POSTS.json"), "utf8");
+const parsed: unknown = JSON.parse(rawText);
 
-if (!Array.isArray(data.posts)) {
-  throw new Error("POSTS.json must hold a posts list");
+function fail(reason: string): never {
+  throw new Error(`Boost X entry is not ready: ${reason}`);
 }
 
-const posts: unknown[] = data.posts;
-
-if (posts.length < 1 || posts.length > 4) {
-  throw new Error(`The entry names ${posts.length} posts; 1 to 4 are allowed`);
+if (typeof parsed !== "object" || parsed === null || !("posts" in parsed)) {
+  fail("POSTS.json needs a posts field");
 }
 
-const shape = /^https:\/\/x\.com\/([A-Za-z0-9_]+)\/status\/(\d+)$/;
-const seen = new Set<string>();
-let account = "";
+const entries = (parsed as { posts: unknown }).posts;
+if (!Array.isArray(entries)) {
+  fail("posts must be a list of addresses");
+}
+if (entries.length === 0 || entries.length > 4) {
+  fail(`expected between one and four posts, found ${entries.length}`);
+}
 
-for (const post of posts) {
-  const match = typeof post === "string" ? shape.exec(post) : null;
-  if (!match) {
-    throw new Error(`Not an X post address: ${String(post)}`);
+const pattern = /^https:\/\/x\.com\/([A-Za-z0-9_]{1,15})\/status\/([0-9]+)$/;
+const handles = new Set<string>();
+const addresses = new Set<string>();
+const rows: string[] = [];
+
+entries.forEach((entry, index) => {
+  if (typeof entry !== "string") {
+    fail(`entry ${index + 1} is not text`);
   }
-  if (seen.has(post as string)) {
-    throw new Error(`The same post is named twice: ${post}`);
+  const found = pattern.exec(entry);
+  if (found === null) {
+    fail(`entry ${index + 1} is not an X status address: ${entry}`);
   }
-  seen.add(post as string);
-  if (account === "") {
-    account = match[1];
-  } else if (account !== match[1]) {
-    throw new Error("Posts must all come from one X account");
+  if (addresses.has(entry)) {
+    fail(`the same address appears twice: ${entry}`);
   }
+  addresses.add(entry);
+  handles.add(found[1]);
+  rows.push(`${index + 1}. @${found[1]} status ${found[2]} — ${entry}`);
+});
+
+if (handles.size !== 1) {
+  fail(`posts come from ${handles.size} accounts instead of one`);
 }
 
-console.log(`Boost X entry by @${account}`);
-console.log(`Posts named: ${posts.length}`);
-for (const [index, post] of posts.entries()) {
-  const id = (post as string).split("/").at(-1);
-  console.log(`${index + 1}. ${post} (id ${id})`);
+const [onlyHandle] = [...handles];
+console.log(`Boost X posts by @${onlyHandle}: ${entries.length} of 4 planned`);
+for (const row of rows) {
+  console.log(row);
 }
-console.log("Every named post address is well formed.");
+console.log("All addresses are unique, well formed, and from one account.");
+console.log(`Hourly slots still to fill after this entry: ${4 - entries.length}`);
