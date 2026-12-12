@@ -20,3 +20,4 @@ The program reads `POSTS.json`, checks that every address is an X post from the 
 ## Posts
 
 - https://x.com/yanethbal/status/2131575638196977838
+- https://x.com/yanethbal/status/2131590998665150698
